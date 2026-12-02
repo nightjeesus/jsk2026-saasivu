@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="fi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ruotsi 8. lk – Maat ja kielet</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f9;color:#15263e;font:16px/1.5 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:20px}h1{font-size:clamp(28px,6vw,38px);line-height:1.12;margin:8px 0}h2{font-size:21px;margin:0 0 12px}.eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:800;color:#3866a5}.muted{color:#53657c;font-size:14px}header,.panel,.question{background:white;border:1px solid #dce5ef;border-radius:16px;padding:20px;margin-bottom:12px}.question{padding:16px}.top{display:flex;align-items:center;gap:14px;margin-bottom:12px}.flag{width:100px;height:66px;object-fit:contain;display:block}.emoji{font-size:52px;line-height:1}label{display:block;font-weight:600;margin-top:8px}input{display:block;width:100%;margin-top:5px;border:1px solid #aebccd;border-radius:9px;padding:12px;font:inherit;color:#15263e}input:focus,button:focus{outline:2px solid #2866ba;outline-offset:2px}button{background:#2458a4;color:white;font:inherit;font-weight:700;border:0;border-radius:10px;padding:13px 15px;cursor:pointer}button.secondary{background:white;color:#2458a4;border:1px solid #2458a4}button.hint{background:#e8eff8;color:#234a80;font-size:13px;padding:7px 10px}.wide{width:100%;margin-top:8px}progress{width:100%;accent-color:#2458a4;height:12px}.feedback{font-size:14px;min-height:0;margin:3px 0}.good{color:#137044}.bad{color:#a62323}.hinttext{font-size:14px;color:#53657c;margin:5px 0}.score{font-size:36px;font-weight:800}textarea{width:100%;font:inherit;margin:10px 0}[hidden]{display:none!important}a{color:#2458a4}
+</style></head><body><main>
+<header><div class="eyebrow">KOTIKOE AI • RUOTSI • 8. LUOKKA</div><h1>Maat ja kielet</h1><p>Tunnista lippu. Kirjoita maan nimi ja kieli ruotsiksi. Voit tarvittaessa käyttää suomenkielistä vihjettä.</p><progress id="progress" max="32" value="0"></progress><div id="progressText" class="muted">0/32 vastattu</div></header>
+<form id="quiz"></form><section id="resultBox" class="panel" hidden aria-live="polite"><div class="eyebrow">TULOS</div><div class="score" id="score"></div><p id="message"></p><button id="share" type="button" class="wide">Jaa tulos</button><textarea id="shareText" readonly hidden rows="4"></textarea><button id="again" class="wide secondary" type="button">Uusi koe – sekoita järjestys</button></section>
+<p class="muted">Harjoitus perustuu koulukirjan 16 maahan ja kieleen. Tulokset eivät tallennu palvelimelle. <a href="ruotsin_mobiilikoe.html">Edellinen koe: sivulauseet</a></p></main>
+<script>
+const data=[
+['br','🇧🇷','Brasilia','portugali','Brasilien','portugisiska'],
+['eg','🇪🇬','Egypti','arabia','Egypten','arabiska'],
+['ee','🇪🇪','Viro','viro','Estland','estniska'],
+['fr','🇫🇷','Ranska','ranska','Frankrike','franska'],
+['gr','🇬🇷','Kreikka','kreikka','Grekland','grekiska'],
+['it','🇮🇹','Italia','italia','Italien','italienska'],
+['jp','🇯🇵','Japani','japani','Japan','japanska'],
+['cn','🇨🇳','Kiina','kiina','Kina','kinesiska'],
+['pl','🇵🇱','Puola','puola','Polen','polska'],
+['ru','🇷🇺','Venäjä','venäjä','Ryssland','ryska'],
+['es','🇪🇸','Espanja','espanja','Spanien','spanska'],
+['gb','🇬🇧','Iso-Britannia','englanti','Storbritannien','engelska'],
+['th','🇹🇭','Thaimaa','thai','Thailand','thailändska'],
+['tr','🇹🇷','Turkki','turkki','Turkiet','turkiska'],
+['de','🇩🇪','Saksa','saksa','Tyskland','tyska'],
+['ua','🇺🇦','Ukraina','ukraina','Ukraina','ukrainska']];
+const form=document.getElementById('quiz');let fields=[],score=0,usedHints=new Set();
+function el(tag,txt){let e=document.createElement(tag);if(txt!==undefined)e.textContent=txt;return e}
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function norm(s){return s.trim().normalize('NFC').toLocaleLowerCase('sv')}
+function update(){const n=fields.filter(x=>x.input.value.trim()).length;document.getElementById('progress').value=n;document.getElementById('progressText').textContent=n+'/32 vastattu'}
+function build(){fields=[];usedHints=new Set();form.replaceChildren();document.getElementById('resultBox').hidden=true;document.getElementById('shareText').hidden=true;shuffle(data).forEach((d,i)=>{const [code,emoji,fi,langFi,sv,langSv]=d;let q=el('section');q.className='question';let top=el('div');top.className='top';let img=el('img');img.className='flag';img.src='https://flagcdn.com/w160/'+code+'.png';img.alt='Tunnistettava lippu';img.onerror=()=>{let e=el('span',emoji);e.className='emoji';img.replaceWith(e)};top.append(img,el('strong','Tehtävä '+(i+1)+' / 16'));q.append(top);let hint=el('button','Näytä vihje suomeksi');hint.type='button';hint.className='hint';let hintText=el('p',fi+' – '+langFi);hintText.className='hinttext';hintText.hidden=true;hint.onclick=()=>{hintText.hidden=!hintText.hidden;hint.textContent=hintText.hidden?'Näytä vihje suomeksi':'Piilota vihje';if(!hintText.hidden)usedHints.add(code)};q.append(hint,hintText);[['Maa ruotsiksi',sv],['Kieli ruotsiksi',langSv]].forEach(([title,answer],j)=>{let l=el('label',title),input=el('input');input.type='text';input.id=code+j;input.lang='sv';input.autocomplete='off';input.spellcheck=false;input.placeholder='Kirjoita ruotsiksi';l.htmlFor=input.id;l.append(input);let f=el('div');f.className='feedback';q.append(l,f);fields.push({input,answer,f,fi,title})});form.append(q)});let b=el('button','Tarkista vastaukset');b.className='wide';b.type='submit';form.append(b);update()}
+form.addEventListener('input',update);form.addEventListener('submit',e=>{e.preventDefault();let missing=fields.find(x=>!x.input.value.trim());if(missing){missing.input.focus();alert('Vastaa kaikkiin 32 kohtaan.');return}score=0;for(let x of fields){let ok=norm(x.input.value)===norm(x.answer);score+=Number(ok);x.f.className='feedback '+(ok?'good':'bad');x.f.textContent=ok?'✓ Oikein':'Oikea vastaus: '+x.answer}document.getElementById('score').textContent=score+'/32 pistettä';document.getElementById('message').textContent=(score===32?'Täydet pisteet!':score>=24?'Hyvin tehty!':'Harjoittele vielä punaisella merkittyjä sanoja.')+' Vihjeitä käytetty: '+usedHints.size+'/16.';document.getElementById('resultBox').hidden=false;document.getElementById('resultBox').scrollIntoView({behavior:'smooth'})});
+document.getElementById('share').onclick=async()=>{let t='Ruotsi – Maat ja kielet: '+score+'/32 pistettä. Vihjeitä käytetty '+usedHints.size+'/16.';try{if(navigator.share){await navigator.share({text:t});return}if(navigator.clipboard){await navigator.clipboard.writeText(t);alert('Tulos kopioitu.');return}}catch(e){if(e.name==='AbortError')return}let box=document.getElementById('shareText');box.hidden=false;box.value=t;box.select()};
+document.getElementById('again').onclick=()=>{build();window.scrollTo(0,0)};build();
+</script></body></html>
